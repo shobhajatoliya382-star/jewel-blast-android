@@ -22,16 +22,16 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
   html, body {
-    width: 100%; height: 100dvh; overflow: hidden;
+    width: 100%; height: 100vh; overflow: hidden;
     background: radial-gradient(circle at 50% 15%, #16264d 0%, var(--bg-deep) 80%);
     color: var(--text-primary);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   }
   #app {
-    width: 100%; max-width: 460px; height: calc(100dvh - 54px);
+    width: 100%; max-width: 460px; height: calc(100vh - 54px);
     display: flex; flex-direction: column; justify-content: space-between;
-    padding: calc(env(safe-area-inset-top, 28px) + 12px) 14px 10px;
+    padding: 40px 14px 10px;
   }
   .top-bar {
     display: flex; align-items: center; justify-content: space-between;
@@ -48,7 +48,7 @@
   }
   .vip-btn { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111827; border: none; }
   #board-wrap {
-    position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 50dvh; margin: auto;
+    position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 48vh; margin: auto;
     background: var(--board-bg); border: 2px solid var(--panel-border);
     border-radius: 18px; padding: 8px;
     box-shadow: 0 12px 32px rgba(0,0,0,0.55);
@@ -57,9 +57,9 @@
   }
   .cell {
     background: var(--cell-bg); border: 1px solid var(--cell-border);
-    border-radius: 8px; transition: transform 0.1s ease, background 0.1s ease;
+    border-radius: 8px; transition: background 0.08s ease;
   }
-  .cell.preview { background: rgba(56, 189, 248, 0.42); border-color: #38bdf8; box-shadow: inset 0 0 8px rgba(56,189,248,0.5); }
+  .cell.preview { background: rgba(56, 189, 248, 0.45); border-color: #38bdf8; box-shadow: inset 0 0 10px rgba(56,189,248,0.6); }
   .cell.invalid { background: rgba(244, 63, 94, 0.35); border-color: #f43f5e; }
   .jewel-0 { background: linear-gradient(135deg, #f43f5e, #be123c); border-color: #fda4af; box-shadow: inset 0 2px 4px rgba(255,255,255,0.45); }
   .jewel-1 { background: linear-gradient(135deg, #38bdf8, #0284c7); border-color: #bae6fd; box-shadow: inset 0 2px 4px rgba(255,255,255,0.45); }
@@ -73,7 +73,7 @@
     display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
   }
   .tray {
-    height: 110px; background: var(--panel-bg); border: 1px solid var(--panel-border);
+    height: 108px; background: var(--panel-bg); border: 1px solid var(--panel-border);
     border-radius: 18px; display: flex; align-items: center; justify-content: space-around;
     padding: 8px; touch-action: none;
   }
@@ -82,16 +82,16 @@
   .mini-cell { width: 18px; height: 18px; border-radius: 5px; }
   .drag-ghost {
     position: fixed; pointer-events: none; z-index: 999; display: grid; gap: 5px;
-    transform: translate(-50%, -62%); opacity: 0.94;
+    opacity: 0.92;
   }
   #callout {
-    position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0.6);
-    font-size: 2rem; font-weight: 900; letter-spacing: 1px;
-    color: #fde047; text-shadow: 0 4px 16px rgba(0,0,0,0.85), 0 0 20px rgba(251,191,36,0.7);
+    position: fixed; top: 36%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
+    font-size: 2.2rem; font-weight: 900; letter-spacing: 1.5px;
+    color: #fde047; text-shadow: 0 4px 18px rgba(0,0,0,0.9), 0 0 24px rgba(251,191,36,0.85);
     pointer-events: none; opacity: 0; transition: all 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     z-index: 950;
   }
-  #callout.pop { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  #callout.pop { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
   .modal {
     position: fixed; inset: 0; background: rgba(5, 8, 18, 0.88);
     display: none; align-items: center; justify-content: center; padding: 20px; z-index: 500;
@@ -111,7 +111,7 @@
   .cta-gold { background: linear-gradient(135deg, #fde047, #f59e0b); color: #111827; }
   .cta-gray { background: rgba(255,255,255,0.1); color: #cbd5e1; margin-bottom: 0; }
   #toast {
-    position: fixed; top: calc(env(safe-area-inset-top, 28px) + 64px); left: 50%; transform: translateX(-50%);
+    position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
     background: #0f172a; border: 1px solid var(--cyan); color: #fff;
     padding: 7px 15px; border-radius: 99px; font-size: 0.8rem; font-weight: 700;
     opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 800;
@@ -187,62 +187,65 @@
     [[0,1],[0,1],[1,1]], [[1,1,0],[0,1,1]], [[1,1,1,1]], [[1],[1],[1],[1]]
   ];
 
-  function getAudio() {
+  function unlockAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
   }
 
-  function playNotes(freqs, step = 0.07, type = 'triangle', vol = 0.25) {
+  function playSynth(notes, step = 0.07, wave = 'triangle', vol = 0.45) {
     if (!soundOn) return;
     try {
-      const ctx = getAudio();
-      freqs.forEach((f, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(f, ctx.currentTime + i * step);
-        gain.gain.setValueAtTime(vol, ctx.currentTime + i * step);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * step + 0.22);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * step);
-        osc.stop(ctx.currentTime + i * step + 0.24);
+      unlockAudio();
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave;
+        const start = audioCtx.currentTime + i * step;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + 0.35);
       });
     } catch (e) {}
   }
 
-  function speakPraise(word) {
+  function playVoiceChime(word) {
     const el = document.getElementById('callout');
     el.textContent = word.toUpperCase() + '!';
     el.classList.add('pop');
-    setTimeout(() => el.classList.remove('pop'), 950);
+    setTimeout(() => el.classList.remove('pop'), 1000);
     if (!soundOn) return;
+    // Speak via Android TTS if supported + layered rich musical chord
     try {
-      if ('speechSynthesis' in window) {
+      if (window.speechSynthesis) {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(word);
-        u.lang = 'en-US';
-        u.rate = 1.05;
-        u.pitch = 1.25;
-        u.volume = 1.0;
+        u.rate = 1.0; u.pitch = 1.2; u.volume = 1.0;
         window.speechSynthesis.speak(u);
       }
     } catch (e) {}
   }
 
-  function playClearEffect(lines) {
+  function playLineClearAudio(lines) {
     if (lines === 1) {
-      playNotes([523.25, 659.25, 783.99], 0.06, 'triangle', 0.28);
-      speakPraise(Math.random() > 0.5 ? 'Cool' : 'Good');
+      // 1 Line: Bright Happy Chime -> COOL!
+      playSynth([523.25, 659.25, 783.99], 0.06, 'triangle', 0.5);
+      playVoiceChime('Cool');
     } else if (lines === 2) {
-      playNotes([523.25, 659.25, 783.99, 1046.5], 0.06, 'triangle', 0.32);
-      speakPraise(Math.random() > 0.5 ? 'Excellent' : 'Great');
+      // 2 Lines: Double Fanfare -> EXCELLENT!
+      playSynth([523.25, 659.25, 783.99, 1046.50], 0.065, 'triangle', 0.55);
+      playVoiceChime('Excellent');
     } else if (lines === 3) {
-      playNotes([587.33, 739.99, 880, 1174.66], 0.06, 'sawtooth', 0.26);
-      speakPraise('Amazing');
+      // 3 Lines: Triple Power Chord -> AMAZING!
+      playSynth([587.33, 739.99, 880.00, 1174.66, 1479.98], 0.06, 'sawtooth', 0.45);
+      playVoiceChime('Amazing');
     } else {
-      playNotes([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.06, 'sawtooth', 0.3);
-      speakPraise('Wonderful');
+      // 4+ Lines: Mega Jackpot -> WONDERFUL!
+      playSynth([523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98], 0.055, 'sawtooth', 0.5);
+      playVoiceChime('Wonderful');
     }
   }
 
@@ -255,7 +258,7 @@
   function toggleSound() {
     soundOn = !soundOn;
     document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
-    if (soundOn) playNotes([600], 0.05, 'sine', 0.2);
+    if (soundOn) playSynth([660, 880], 0.05, 'sine', 0.4);
   }
 
   function updateHUD() {
@@ -317,12 +320,18 @@
   }
 
   function startDrag(e, idx) {
+    unlockAudio();
     const p = trayPieces[idx];
     if (!p) return;
-    playNotes([340], 0.04, 'sine', 0.2);
+    playSynth([360], 0.04, 'sine', 0.35);
+    const wrap = document.getElementById('board-wrap');
+    const stepSize = (wrap.clientWidth - 16) / 8;
+    const cellSize = stepSize - 5;
+    const ghostW = p.shape[0].length * stepSize - 5;
+    const ghostH = p.shape.length * stepSize - 5;
+
     const ghost = document.createElement('div');
     ghost.className = 'drag-ghost';
-    const cellSize = (document.getElementById('board-wrap').clientWidth - 16) / 8;
     ghost.style.gridTemplateColumns = `repeat(${p.shape[0].length}, ${cellSize}px)`;
     p.shape.forEach(row => row.forEach(val => {
       const c = document.createElement('div');
@@ -331,17 +340,24 @@
       ghost.appendChild(c);
     }));
     document.body.appendChild(ghost);
-    dragging = { idx, p, ghost, cellSize };
+    dragging = { idx, p, ghost, ghostW, ghostH, stepSize };
     moveDrag(e);
   }
 
-  function getTargetCoords(clientX, clientY, shape, cellSize) {
+  function getGhostTopLeft(clientX, clientY, ghostW, ghostH) {
+    // Place ghost just above fingertip so user clearly sees the block
+    const left = clientX - ghostW / 2;
+    const top = clientY - ghostH - 36;
+    return { left, top };
+  }
+
+  function getGridSnap(left, top, stepSize) {
     const wrap = document.getElementById('board-wrap');
     const rect = wrap.getBoundingClientRect();
-    const cellW = (rect.width - 16) / 8;
-    const ghostCenterY = clientY - (shape.length * cellSize * 0.12) - 34;
-    const col = Math.round((clientX - (rect.left + 8)) / cellW - shape[0].length / 2);
-    const row = Math.round((ghostCenterY - (rect.top + 8)) / cellW - shape.length / 2);
+    const boardInnerLeft = rect.left + 8;
+    const boardInnerTop = rect.top + 8;
+    const col = Math.round((left - boardInnerLeft) / stepSize);
+    const row = Math.round((top - boardInnerTop) / stepSize);
     return { row, col };
   }
 
@@ -358,10 +374,12 @@
 
   function moveDrag(e) {
     if (!dragging) return;
-    dragging.ghost.style.left = e.clientX + 'px';
-    dragging.ghost.style.top = e.clientY + 'px';
+    const { left, top } = getGhostTopLeft(e.clientX, e.clientY, dragging.ghostW, dragging.ghostH);
+    dragging.ghost.style.left = left + 'px';
+    dragging.ghost.style.top = top + 'px';
+
     document.querySelectorAll('.cell').forEach(c => c.classList.remove('preview', 'invalid'));
-    const { row, col } = getTargetCoords(e.clientX, e.clientY, dragging.p.shape, dragging.cellSize);
+    const { row, col } = getGridSnap(left, top, dragging.stepSize);
     const ok = canPlace(dragging.p.shape, row, col);
     for (let r = 0; r < dragging.p.shape.length; r++) {
       for (let c = 0; c < dragging.p.shape[0].length; c++) {
@@ -377,11 +395,13 @@
 
   function endDrag(e) {
     if (!dragging) return;
-    const { idx, p, ghost, cellSize } = dragging;
+    const { idx, p, ghost, ghostW, ghostH, stepSize } = dragging;
+    const { left, top } = getGhostTopLeft(e.clientX, e.clientY, ghostW, ghostH);
     ghost.remove();
     dragging = null;
     document.querySelectorAll('.cell').forEach(c => c.classList.remove('preview', 'invalid'));
-    const { row, col } = getTargetCoords(e.clientX, e.clientY, p.shape, cellSize);
+
+    const { row, col } = getGridSnap(left, top, stepSize);
     if (canPlace(p.shape, row, col)) {
       let blocks = 0;
       for (let r = 0; r < p.shape.length; r++) {
@@ -390,7 +410,7 @@
         }
       }
       score += blocks * 10;
-      playNotes([440, 554], 0.04, 'triangle', 0.22);
+      playSynth([440, 587.33], 0.04, 'triangle', 0.4);
       trayPieces[idx] = null;
       clearLines();
       renderBoard();
@@ -399,7 +419,7 @@
       if (trayPieces.every(x => x === null)) spawnTray();
       else checkGameOver();
     } else {
-      playNotes([220], 0.05, 'sine', 0.15);
+      playSynth([200], 0.05, 'sine', 0.25);
     }
   }
 
@@ -417,7 +437,7 @@
     if (total > 0) {
       score += total * 100 * total;
       coins += total * 5;
-      playClearEffect(total);
+      playLineClearAudio(total);
       showToast(`+${total * 5} Coins!`);
     }
   }
@@ -431,7 +451,7 @@
     });
     if (!anyMove) {
       gameOvers++;
-      playNotes([392, 349.23, 311.13, 261.63], 0.12, 'sawtooth', 0.22);
+      playSynth([392, 349.23, 311.13, 261.63], 0.12, 'sawtooth', 0.35);
       document.getElementById('finalScore').textContent = score;
       document.getElementById('gameOverModal').classList.add('active');
       if (!isVIP && gameOvers % 3 === 0) triggerAdMob('interstitial');
@@ -442,19 +462,19 @@
     if (coins < 50) { showToast('Need 50 Coins!'); return; }
     coins -= 50;
     for (let r = 2; r <= 5; r++) for (let c = 2; c <= 5; c++) grid[r][c] = -1;
-    renderBoard(); updateHUD(); playNotes([523, 659, 784], 0.05, 'triangle', 0.25);
+    renderBoard(); updateHUD(); playSynth([523, 659, 784], 0.05, 'triangle', 0.45);
     showToast('Center Cleared!');
   }
 
   function refreshTray() {
     if (coins < 40) { showToast('Need 40 Coins!'); return; }
-    coins -= 40; updateHUD(); playNotes([440, 587], 0.05, 'triangle', 0.22); spawnTray();
+    coins -= 40; updateHUD(); playSynth([440, 587], 0.05, 'triangle', 0.4); spawnTray();
     showToast('New Blocks Ready!');
   }
 
   function watchFreeCoins() {
     triggerAdMob('rewarded', () => {
-      coins += 50; updateHUD(); playNotes([659, 880], 0.06, 'triangle', 0.28);
+      coins += 50; updateHUD(); playSynth([659, 880], 0.06, 'triangle', 0.45);
       showToast('+50 Free Coins Added!');
     });
   }
@@ -463,20 +483,10 @@
     triggerAdMob('rewarded', () => {
       document.getElementById('gameOverModal').classList.remove('active');
       for (let r = 2; r <= 5; r++) for (let c = 2; c <= 5; c++) grid[r][c] = -1;
-      renderBoard(); playNotes([523, 659, 784, 1046], 0.06, 'triangle', 0.28);
+      renderBoard(); playSynth([523, 659, 784, 1046], 0.06, 'triangle', 0.45);
       showToast('Revived! Keep Blasting!');
     });
   }
 
   function restartGame() {
-    document.getElementById('gameOverModal').classList.remove('active');
-    grid = Array.from({ length: 8 }, () => Array(8).fill(-1));
-    score = 0; updateHUD(); renderBoard(); spawnTray();
-  }
-
-  function openVIP() { document.getElementById('vipModal').classList.add('active'); }
-  function closeVIP() { document.getElementById('vipModal').classList.remove('active'); }
-  function activateVIP() {
-    isVIP = true; localStorage.setItem('jb_vip', 'true');
-    coins += 100; updateHUD(); closeVIP();
-    try { window.Capaci
+    document.getElementById('ga
