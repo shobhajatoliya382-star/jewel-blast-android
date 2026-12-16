@@ -20,7 +20,8 @@ jobs:
       - name: Initialize Capacitor & AdMob
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob @capacitor/assets
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob @capacitor-community/text-to-speech @capacitor/assets
+          
           npx cap init "Jewel Blast 8x8" "com.shobha.jewelblast8x8" --web-dir=www
           echo '{"appId":"com.shobha.jewelblast8x8","appName":"Jewel Blast 8x8","webDir":"www","plugins":{"SplashScreen":{"launchShowDuration":0}}}' > capacitor.config.json
           npx cap add android
