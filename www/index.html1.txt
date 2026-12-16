@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Jewel Blast Saga</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    width: 100%; height: 100vh; overflow: hidden;
+    background: linear-gradient(180deg, #38bdf8 0%, #a7f3d0 32%, #4ade80 33%, #166534 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  }
+  #shell {
+    width: 100%; max-width: 460px; height: calc(100vh - 54px);
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 46px 12px 8px;
+  }
+  .hdr { display: flex; align-items: flex-end; justify-content: space-between; min-height: 108px; }
+  .mascot { width: 86px; height: 98px; transition: transform 0.25s ease; filter: drop-shadow(0 5px 6px rgba(0,0,0,0.35)); }
+  .mascot.cheer { transform: scale(1.15) translateY(-6px); }
+  .goal-box {
+    flex: 1; margin: 0 8px; background: linear-gradient(180deg, #fef3c7, #fde68a);
+    border: 3px solid #78350f; border-radius: 16px; box-shadow: 0 5px 0 #451a03;
+    padding: 6px; text-align: center;
+  }
+  .goal-ttl { font-size: 0.68rem; font-weight: 900; color: #78350f; margin-bottom: 4px; }
+  .goal-row { display: flex; gap: 10px; justify-content: center; }
+  .pill { background: rgba(120,53,15,0.12); border-radius: 10px; padding: 3px 8px; font-size: 0.85rem; font-weight: 900; color: #451a03; }
+  .pill.done { color: #15803d; }
+  .moves-box {
+    width: 78px; background: linear-gradient(180deg, #f59e0b, #b45309);
+    border: 3px solid #451a03; border-radius: 16px; box-shadow: 0 5px 0 #451a03;
+    padding: 6px 4px; text-align: center; color: #fff;
+  }
+  .m-num { font-size: 1.5rem; font-weight: 900; line-height: 1; }
+  .m-sub { font-size: 0.7rem; font-weight: 800; color: #fef08a; margin-top: 2px; }
+  #frame {
+    position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 50vh; margin: auto;
+    background: #78350f; border: 4px solid #451a03; border-radius: 20px; padding: 6px;
+    box-shadow: 0 9px 0 #3b1502, 0 14px 24px rgba(0,0,0,0.45);
+  }
+  #board {
+    width: 100%; height: 100%; background: rgba(25, 16, 8, 0.82); border-radius: 13px;
+    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+    gap: 3px; padding: 4px; touch-action: none; position: relative;
+  }
+  .tile {
+    position: relative; background: rgba(255,248,231,0.12); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; transition: transform 0.14s ease;
+  }
+  .tile.sel { background: rgba(253,224,71,0.35); box-shadow: 0 0 0 2.5px #fde047; transform: scale(1.08); z-index: 4; }
+  .gem { width: 84%; height: 84%; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.5)); }
+  .ring { position: absolute; inset: 2px; border-radius: 7px; border: 2px dashed #fde047; pointer-events: none; }
+  .laser {
+    position: absolute; pointer-events: none; z-index: 50;
+    background: linear-gradient(90deg, #f43f5e, #fde047, #38bdf8, #a855f7);
+    box-shadow: 0 0 16px #fff; border-radius: 99px; animation: lfade 0.35s ease-out forwards;
+  }
+  @keyframes lfade { 0% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
+  .dock {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #92400e; border: 3px solid #451a03; border-radius: 18px; padding: 6px 10px;
+    box-shadow: 0 5px 0 #3b1502;
+  }
+  .bst {
+    position: relative; flex: 1; height: 50px; background: linear-gradient(180deg, #fef3c7, #f59e0b);
+    border: 2.5px solid #451a03; border-radius: 12px; font-size: 1.2rem; cursor: pointer;
+  }
+  .bst.act { box-shadow: 0 0 0 3px #38bdf8; transform: scale(1.05); }
+  .bdg {
+    position: absolute; bottom: -5px; right: 4px; background: #15803d; color: #fff;
+    border: 1.5px solid #fff; border-radius: 99px; padding: 0 5px; font-size: 0.6rem; font-weight: 900;
+  }
+  .bdg.ad { background: #dc2626; }
+  .mbtn { background: #fef3c7; border: 2px solid #451a03; border-radius: 9px; padding: 4px 8px; font-size: 0.72rem; font-weight: 900; color: #451a03; }
+  #praise {
+    position: fixed; top: 44%; left: 50%; transform: translate(-50%, -50%) scale(0.4);
+    font-size: 2.2rem; font-weight: 900; color: #fde047; -webkit-text-stroke: 1.5px #78350f;
+    text-shadow: 0 4px 0 #451a03, 0 8px 18px rgba(0,0,0,0.8);
+    pointer-events: none; opacity: 0; z-index: 900; transition: all 0.25s ease;
+  }
+  #praise.show { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  .modal { position: fixed; inset: 0; background: rgba(15,10,5,0.84); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 950; }
+  .modal.on { display: flex; }
+  .card { width: 100%; max-width: 340px; background: #fef3c7; border: 4px solid #451a03; border-radius: 22px; padding: 20px; text-align: center; color: #451a03; }
+  .card h2 { font-size: 1.45rem; font-weight: 900; color: #b45309; margin-bottom: 6px; }
+  .card p { font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; }
+  .cta { width: 100%; padding: 12px; border-radius: 13px; border: 2.5px solid #451a03; font-size: 0.92rem; font-weight: 900; margin-bottom: 9px; cursor: pointer; }
+  .c-grn { background: #22c55e; color: #fff; }
+  .c-gld { background: #facc15; color: #451a03; }
+  .c-gry { background: #e5e7eb; color: #374151; margin-bottom: 0; }
+  #adbar { width: 100%; height: 54px; background: #142914; display: flex; align-items: center; justify-content: center; color: #86efac; font-size: 0.7rem; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="praise">NICE!</div>
+<div id="shell">
+  <div class="hdr">
+    <div class="mascot" id="mascot">
+      <svg viewBox="0 0 100 110" width="84" height="94">
+        <path d="M18,88 C2,72 4,38 26,34 C38,32 42,48 34,62 C28,72 34,86 44,90 Z" fill="#c2410c" stroke="#451a03" stroke-width="3"/>
+        <ellipse cx="56" cy="78" rx="22" ry="24" fill="#ea580c" stroke="#451a03" stroke-width="3"/>
+        <circle cx="58" cy="44" r="22" fill="#ea580c" stroke="#451a03" stroke-width="3"/>
+        <polygon points="48,22 52,10 58,18 64,10 68,22" fill="#fde047" stroke="#451a03" stroke-width="2.5"/>
+        <circle cx="52" cy="42" r="4" fill="#1e1b18"/><circle cx="68" cy="42" r="4" fill="#1e1b18"/>
+        <path d="M55,54 Q62,61 69,54" fill="none" stroke="#451a03" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="goal-box">
+      <div class="goal-ttl">GOAL • COINS: <span id="coins">100</span></div>
+      <div class="goal-row" id="goals"></div>
+    </div>
+    <div class="moves-box">
+      <div class="m-num" id="moves">26</div>
+      <div class="m-sub">Lv <span id="lvl">1</span> • <span id="score">0</span></div>
+    </div>
+  </div>
+  <div id="frame"><div id="board"></div></div>
+  <div class="dock">
+    <button class="bst" id="bHam" onclick="pickBst('ham')">🔨<span class="bdg" id="cHam">1</span></button>
+    <button class="bst" id="bBmb" onclick="pickBst('bmb')">💣<span class="bdg" id="cBmb">1</span></button>
+    <button class="bst" id="bRnb" onclick="pickBst('rnb')">🌈<span class="bdg ad">Ad</span></button>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <button class="mbtn" onclick="openM('vipM')">👑 VIP</button>
+      <button class="mbtn" id="sndB" onclick="togSnd()">🔊</button>
+    </div>
+  </div>
+</div>
+<div id="adbar">JEWEL BLAST SAGA</div>
+
+<div class="modal" id="winM"><div class="card">
+  <h2>🎉 LEVEL COMPLETED!</h2>
+  <p>Awesome! Level <span id="wLvl">1</span> Cleared!<br>Reward: <strong>+50 Gold Coins</strong></p>
+  <button class="cta c-grn" onclick="rewAd(()=>nextLvl(100))">🎬 Watch Ad (+100 Coins 2x)</button>
+  <button class="cta c-gld" onclick="nextLvl(50)">Next Level (+50 Coins) ➔</button>
+</div></div>
+
+<div class="modal" id="loseM"><div class="card">
+  <h2>⏳ OUT OF MOVES!</h2>
+  <p>So close! Get <strong>+5 Extra Moves</strong> to finish this level!</p>
+  <button class="cta c-grn" onclick="rewAd(()=>{closeM('loseM');moves+=5;hud();praise('Awesome!');})">🎬 Watch Ad (+5 Moves)</button>
+  <button class="cta c-gld" onclick="closeM('loseM');startLvl(lvl);">🔄 Retry Level</button>
+</div></div>
+
+<div class="modal" id="vipM"><div class="card">
+  <h2>👑 ROYAL VIP ($2.99/mo)</h2>
+  <p>• Remove All Banner & Interstitial Ads<br>• +100 Free Coins Daily<br>• Unlimited Free Hammer Boosters</p>
+  <button class="cta c-gld" onclick="goVIP()">Unlock VIP ($2.99/mo)</button>
+  <button class="cta c-gry" onclick="closeM('vipM')">Close</button>
+</div></div>
+
+<script>
+  const ADS = {
+    ban: 'ca-app-pub-6986606109459012/7068805835',
+    int: 'ca-app-pub-6986606109459012/1700787296',
+    rew: 'ca-app-pub-6986606109459012/1864438821'
+  };
+  const SVGS = [
+    `<svg class="gem" viewBox="0 0 64 64"><path d="M32 56C12 42 6 30 6 20 6 11 13 6 21 6c5 0 9 3 11 7 2-4 6-7 11-7 8 0 15 5 15 14 0 10-6 22-26 36z" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/></svg>`,
+    `<svg class="gem" viewBox="0 0 64 64"><path d="M32 6s20 22 20 34a20 20 0 0 1-40 0C12 28 32 6 32 6z" fill="#0ea5e9" stroke="#0c4a6e" stroke-width="3"/></svg>`,
+    `<svg class="gem" viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="10" fill="#10b981" stroke="#064e3b" stroke-width="3"/></svg>`,
+    `<svg class="gem" viewBox="0 0 64 64"><polygon points="32,7 57,53 7,53" fill="#facc15" stroke="#713f12" stroke-width="3"/></svg>`,
+    `<svg class="gem" viewBox="0 0 64 64"><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="#a855f7" stroke="#4c1d95" stroke-width="3"/></svg>`,
+    `<svg class="gem" viewBox="0 0 64 64"><rect x="6" y="14" width="52" height="36" rx="6" fill="#fef3c7" stroke="#78350f" stroke-width="3"/><polyline points="6,16 32,35 58,16" fill="none" stroke="#b45309" stroke-width="3"/><circle cx="32" cy="34" r="8" fill="#dc2626"/></svg>`
+  ];
+  let lvl = +localStorage.getItem('s_lvl') || 1, coins = +localStorage.getItem('s_cns') || 100;
+  let vip = localStorage.getItem('s_vip') === '1', snd = true, bst = { ham: 1, bmb: 1 }, actBst = null;
+  let grid = [], moves = 26, score = 0, goals = [], sel = null, busy = false, t0 = null, actx = null;
+
+  function tone(fs, step = 0.06, type = 'triangle') {
+    if (!snd) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      fs.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, actx.currentTime + i * step);
+        g.gain.setValueAtTime(0.35, actx.currentTime + i * step);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + i * step + 0.24);
+        o.connect(g); g.connect(actx.destination);
+        o.start(actx.currentTime + i * step); o.stop(actx.currentTime + i * step + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  async function praise(txt) {
+    const p = document.getElementById('praise'), m = document.getElementById('mascot');
+    p.textContent = txt.toUpperCase(); p.classList.add('show'); m.classList.add('cheer');
+    setTimeout(() => { p.classList.remove('show'); m.classList.remove('cheer'); }, 1000);
+    if (!snd) return;
+    try {
+      const TTS = window.Capacitor?.Plugins?.TextToSpeech;
+      if (TTS) { await TTS.speak({ text: txt, lang: 'en-US', rate: 1.05, pitch: 1.2, volume: 1.0 }); return; }
+    } catch (e) {}
+    try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance(txt)); } } catch (e) {}
+  }
+
+  function startLvl(l) {
+    moves = Math.max(18, 28 - Math.floor(l / 4)); score = 0; sel = null; actBst = null;
+    const env = Math.min(4, 2 + Math.floor((l - 1) / 2)), gt = (l - 1) % 5;
+    goals = [{ t: 5, n: env }, { t: gt, n: 10 + l * 2 }];
+    grid = Array.from({ length: 8 }, () => Array(8).fill(null));
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      let t;
+      do { t = Math.floor(Math.random() * 5); }
+      while ((c >= 2 && grid[r][c-1]?.t === t && grid[r][c-2]?.t === t) || (r >= 2 && grid[r-1][c]?.t === t && grid[r-2][c]?.t === t));
+      grid[r][c] = { t, sp: null };
+    }
+    for (let i = 0; i < env; i++) grid[1][(i * 2 + 1) % 8] = { t: 5, sp: null };
+    hud(); draw();
+  }
+
+  function hud() {
+    document.getElementById('moves').textContent = moves;
+    document.getElementById('lvl').textContent = lvl;
+    document.getElementById('score').textContent = score;
+    document.getElementById('coins').textContent = coins;
+    localStorage.setItem('s_lvl', lvl); localStorage.setItem('s_cns', coins);
+    const gl = document.getElementById('goals'); gl.innerHTML = '';
+    goals.forEach(g => {
+      gl.innerHTML += `<div class="pill ${g.n <= 0 ? 'done' : ''}"><div style="width:24px;height:24px;margin:auto">${SVGS[g.t]}</div>${g.n <= 0 ? '✓' : g.n}</div>`;
+    });
+    document.getElementById('cHam').textContent = vip ? '∞' : (bst.ham > 0 ? bst.ham : 'Ad');
+    document.getElementById('cHam').className = 'bdg' + (!vip && bst.ham <= 0 ? ' ad' : '');
+    document.getElementById('cBmb').textContent = bst.bmb > 0 ? bst.bmb : 'Ad';
+    document.getElementById('cBmb').className = 'bdg' + (bst.bmb <= 0 ? ' ad' : '');
+    if (vip) document.getElementById('adbar').style.display = 'none';
+  }
+
+  function draw() {
+    const b = document.getElementById('board'); b.innerHTML = '';
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const cell = grid[r][c], d = document.createElement('div');
+      d.className = 'tile' + (sel && sel.r === r && sel.c === c ? ' sel' : '');
+      if (cell) d.innerHTML = SVGS[cell.t] + (cell.sp ? '<div class="ring"></div>' : '');
+      d.onpointerdown = e => down(e, r, c);
+      d.onpointerup = e => up(e, r, c);
+      b.appendChild(d);
+    }
+  }
+
+  function pickBst(k) {
+    if (k === 'ham') {
+      if (!vip && bst.ham <= 0) return rewAd(() => { bst.ham++; hud(); });
+      actBst = actBst === 'ham' ? null : 'ham';
+    } else if (k === 'bmb') {
+      if (bst.bmb <= 0) return rewAd(() => { bst.bmb++; hud(); });
+      actBst = actBst === 'bmb' ? null : 'bmb';
+    } else return rewAd(() => blastCol(Math.floor(Math.random() * 5)));
+    document.getElementById('bHam').classList.toggle('act', actBst === 'ham');
+    document.getElementById('bBmb').classList.toggle('act', actBst === 'bmb');
+  }
+
+  async function down(e, r, c) {
+    if (busy) return;
+    if (actBst) {
+      busy = true; const m = actBst; actBst = null;
+      document.getElementById('bHam').classList.remove('act'); document.getElementById('bBmb').classList.remove('act');
+      if (m === 'ham') { if (!vip) bst.ham--; grab(r, c); grid[r][c] = null; }
+      else { bst.bmb--; laser(r, 1); laser(c, 0); for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++) if (grid[r+i]?.[c+j] && grid[r+i][c+j].t!==5) { grab(r+i,c+j); grid[r+i][c+j]=null; } }
+      hud(); await cascade(1); busy = false; return;
+    }
+    t0 = { x: e.clientX, y: e.clientY, r, c };
+    if (!sel) { sel = { r, c }; tone([420]); draw(); }
+    else if (sel.r === r && sel.c === c) { sel = null; draw(); }
+    else if (Math.abs(sel.r - r) + Math.abs(sel.c - c) === 1) { const s = sel; sel = null; await swap(s.r, s.c, r, c); }
+    else { sel = { r, c }; tone([420]); draw(); }
+  }
+
+  async function up(e, r, c) {
+    if (!t0 || busy) return;
+    const dx = e.clientX - t0.x, dy = e.clientY - t0.y, sr = t0.r, sc = t0.c; t0 = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > 20) {
+      sel = null; let tr = sr, tc = sc;
+      if (Math.abs(dx) > Math.abs(dy)) tc += dx > 0 ? 1 : -1; else tr += dy > 0 ? 1 : -1;
+      if (tr >= 0 && tr < 8 && tc >= 0 && tc < 8) await swap(sr, sc, tr, tc);
+    }
+  }
+
+  async function swap(r1, c1, r2, c2) {
+    busy = true;
+    const tmp = grid[r1][c1]; grid[r1][c1] = grid[r2][c2]; grid[r2][c2] = tmp;
+    draw(); await sleep(150);
+    if (grid[r1][c1]?.sp === 'rnb' || grid[r2][c2]?.sp === 'rnb') {
+      const col = grid[r1][c1]?.sp === 'rnb' ? grid[r2][c2].t : grid[r1][c1].t;
+      grid[r1][c1] = null; grid[r2][c2] = null; moves--; hud(); await blastCol(col); busy = false; return;
+    }
+    if (matches().cells.length === 0) {
+      grid[r2][c2] = grid[r1][c1]; grid[r1][c1] = tmp; tone([200, 160]); draw(); busy = false; return;
+    }
+    moves--; hud(); await cascade(1); checkEnd(); busy = false;
+  }
+
+  function matches() {
+    const set = new Set(), sps = [];
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8;) {
+      const t = grid[r][c]?.t; if (t === undefined || t === 5) { c++; continue; }
+      let l = 1; while (c + l < 8 && grid[r][c + l]?.t === t) l++;
+      if (l >= 3) { for (let k = 0; k < l; k++) set.add(`${r},${c+k}`); if (l === 4) sps.push({ r, c: c+1, t, sp: 'line' }); if (l >= 5) sps.push({ r, c: c+2, t, sp: 'rnb' }); }
+      c += l;
+    }
+    for (let c = 0; c < 8; c++) for (let r = 0; r < 8;) {
+      const t = grid[r][c]?.t; if (t === undefined || t === 5) { r++; continue; }
+      let l = 1; while (r + l < 8 && grid[r + l][c]?.t === t) l++;
+      if (l >= 3) { for (let k = 0; k < l; k++) set.add(`${r+k},${c}`); if (l === 4) sps.push({ r: r+1, c, t, sp: 'line' }); if (l >= 5) sps.push({ r: r+2, c, t, sp: 'rnb' }); }
+      r += l;
+    }
+    return { cells: [...set].map(s => s.split(',').map(Number)), sps };
+  }
+
+  async function cascade(cmb) {
+    while (true) {
+      const { cells, sps } = matches(); if (!cells.length) break;
+      const all = new Set(cells.map(([r, c]) => `${r},${c}`));
+      cells.forEach(([r, c]) => {
+        if (grid[r][c]?.sp === 'line') { laser(r, 1); laser(c, 0); for (let i = 0; i < 8; i++) { if (grid[r][i]?.t !== 5) all.add(`${r},${i}`); if (grid[i][c]?.t !== 5) all.add(`${i},${c}`); } }
+      });
+      all.forEach(k => { const [r, c] = k.split(',').map(Number); grab(r, c); grid[r][c] = null; });
+      sps.forEach(s => grid[s.r][s.c] = { t: s.t, sp: s.sp });
+      score += all.size * 35 * cmb; tone([480 + cmb * 70, 680 + cmb * 80]);
+      if (cmb === 2) praise('Nice!'); else if (cmb === 3) praise('Awesome!'); else if (cmb >= 4) praise('Wonderful!');
+      hud(); draw(); await sleep(180);
+      for (let c = 0; c < 8; c++) {
+        let w = 7;
+        for (let r = 7; r >= 0; r--) if (grid[r][c]) { grid[w][c] = grid[r][c]; if (w !== r) grid[r][c] = null; w--; }
+        for (let r = w; r >= 0; r--) grid[r][c] = { t: Math.floor(Math.random() * 5), sp: null };
+        if (grid[7][c]?.t === 5) { grab(7, c); grid[7][c] = { t: Math.floor(Math.random() * 5), sp: null }; laser(7, 1); praise('Cool!'); }
+      }
+      draw(); await sleep(180); cmb++;
+    }
+  }
+
+  async function blastCol(col) {
+    laser(3, 1); laser(4, 0);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (grid[r][c]?.t === col) { grab(r, c); grid[r][c] = null; }
+    praise('Amazing!'); hud(); await cascade(2); checkEnd();
+  }
+
+  function grab(r, c) { const cell = grid[r][c]; if (cell) goals.forEach(g => { if (g.t === cell.t && g.n > 0) g.n--; }); }
+
+  function laser(idx, row) {
+    const b = document.getElementById('board'), d = document.createElement('div'); d.className = 'laser';
+    const pct = (idx + 0.5) * 12.5;
+    if (row) { d.style.left = '2%'; d.style.width = '96%'; d.style.top = `calc(${pct}% - 5px)`; d.style.height = '10px'; }
+    else { d.style.top = '2%'; d.style.height = '96%'; d.style.left = `calc(${pct}% - 5px)`; d.style.width = '10px'; }
+    b.appendChild(d); setTimeout(() => d.remove(), 350);
+  }
+
+  function checkEnd() {
+    if (goals.every(g => g.n <= 0)) {
+      document.getElementById('wLvl').textContent = lvl; openM('winM');
+      tone([523, 659, 784, 1046]); praise('Level Completed!');
+      if (!vip && lvl % 3 === 0) intAd();
+    } else if (moves <= 0) { openM('loseM'); tone([392, 311, 261]); }
+  }
+
+  function nextLvl(b) { closeM('winM'); coins += b; lvl++; startLvl(lvl); }
+    function openM(id) { document.getElementById(id).classList.add('on'); }
+  function closeM(id) { document.getElementById(id).classList.remove('on'); }
+  function togSnd() { snd = !snd; document.getElementById('sndB').textContent = snd ? '🔊' : '🔇'; }
+  function goVIP() { vip = true; localStorage.setItem('s_vip', '1'); coins += 100; hud(); closeM('vipM'); try { window.Capacitor?.Plugins?.AdMob?.hideBanner(); } catch (e) {} praise('Wonderful!'); }
+
+  async function intAd() {
+    try { const A = window.Capacitor?.Plugins?.AdMob; if (A) { await A.prepareInterstitial({ adId: ADS.int }); await A.showInterstitial(); } } catch (e) {}
+  }
+  async function rewAd(cb) {
+    try { const A = window.Capacitor?.Plugins?.AdMob; if (A) { await A.prepareRewardVideoAd({ adId: ADS.rew }); await A.showRewardVideoAd(); } } catch (e) {}
+    if (cb) cb();
+  }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  window.addEventListener('DOMContentLoaded', () => {
+    startLvl(lvl);
+    setTimeout(async () => {
+      try {
+        const A = window.Capacitor?.Plugins?.AdMob;
+        if (A && !vip) { await A.initialize({ initializeForTesting: false }); await A.showBanner({ adId: ADS.ban, adSize: 'BANNER', position: 'BOTTOM_CENTER', margin: 0 }); }
+      } catch (e) {}
+    }, 1200);
+  });
+</script>
+</body>
+</html>
