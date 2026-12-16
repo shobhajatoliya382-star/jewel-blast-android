@@ -20,9 +20,16 @@ jobs:
       - name: Initialize Capacitor & AdMob
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob @capacitor/assets
           npx cap init "Jewel Blast 8x8" "com.shobha.jewelblast8x8" --web-dir=www
+          echo '{"appId":"com.shobha.jewelblast8x8","appName":"Jewel Blast 8x8","webDir":"www","plugins":{"SplashScreen":{"launchShowDuration":0}}}' > capacitor.config.json
           npx cap add android
+
+      - name: Generate App Icon (if assets/icon.png exists)
+        run: |
+          if [ -f "assets/icon.png" ]; then
+            npx capacitor-assets generate --android
+          fi
 
       - name: Configure AdMob App ID & Internet Permission
         run: |
