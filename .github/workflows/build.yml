@@ -1,0 +1,47 @@
+name: Build Android AAB
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Initialize Capacitor & AdMob
+        run: |
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
+          npx cap init "Jewel Blast 8x8" "com.shobha.jewelblast8x8" --web-dir=www
+          npx cap add android
+
+      - name: Configure AdMob App ID & Internet Permission
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<\/application>/    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6986606109459012~8601383354"\/>\n    <\/application>/' $MANIFEST
+          npx cap sync android
+
+      - name: Generate Keystore & Build Signed AAB + APK
+        run: |
+          cd android
+          keytool -genkeypair -v -keystore release.keystore -alias jewelkey -keyalg RSA -keysize 2048 -validity 10000 -storepass JewelBlast2026 -keypass JewelBlast2026 -dname "CN=Shobha Devi, OU=Games, O=JewelBlast, L=Jaipur, ST=Rajasthan, C=IN"
+          ./gradlew bundleRelease assembleDebug -Pandroid.injected.signing.store.file=$(pwd)/release.keystore -Pandroid.injected.signing.store.password=JewelBlast2026 -Pandroid.injected.signing.key.alias=jewelkey -Pandroid.injected.signing.key.password=JewelBlast2026
+
+      - name: Upload Play Store AAB & Test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jewel-Blast-PlayStore-Build
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/release.keystore
+            
