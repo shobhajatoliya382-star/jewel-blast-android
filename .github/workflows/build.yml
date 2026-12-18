@@ -20,7 +20,7 @@ jobs:
       - name: Initialize Capacitor & AdMob
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob @capacitor/assets
           npx cap init "Royal Jewel Saga" "com.shobha.jewelblast8x8" --web-dir=www
           npx cap add android
 
@@ -28,17 +28,12 @@ jobs:
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<\/application>/    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"\/><\/application>/' "$MANIFEST"
-          npx cap sync android
           if [ -f "assets/icon.png" ]; then
-            rm -rf android/app/src/main/res/mipmap-anydpi-v26
-            rm -rf android/app/src/main/res/drawable*
-            mkdir -p android/app/src/main/res/drawable
-            for dir in android/app/src/main/res/mipmap-*; do
-              rm -f "$dir"/*.webp "$dir"/*.png
-              cp -f assets/icon.png "$dir/ic_launcher.png"
-              cp -f assets/icon.png "$dir/ic_launcher_round.png"
-            done
+            cp -f assets/icon.png assets/icon-only.png
+            cp -f assets/icon.png assets/icon-background.png
+            npx capacitor-assets generate --android
           fi
+          npx cap sync android
 
       - name: Generate Keystore & Build Signed AAB + APK
         run: |
@@ -54,4 +49,4 @@ jobs:
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
             android/release.keystore
-            
+        
