@@ -37,13 +37,14 @@ jobs:
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<\/application>/    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6986606109459012~8601383354"\/>\n    <\/application>/' $MANIFEST
           npx cap sync android
-          if [ -f "assets/icon.png" ]; then
-          for dir in android/app/src/main/res/mipmap-*; do
-           cp -f assets/icon.png "$dir/ic_launcher.png"
-           cp -f assets/icon.png "$dir/ic_launcher_round.png"
-           cp -f assets/icon.png "$dir/ic_launcher_foreground.png"
+             if [ -f "assets/icon.png" ]; then
+              for dir in android/app/src/main/res/mipmap-*; do
+       rm -f "$dir"/*.webp
+       cp -f assets/icon.png "$dir/ic_launcher.png"
+       cp -f assets/icon.png "$dir/ic_launcher_round.png"
+       cp -f assets/icon.png "$dir/ic_launcher_foreground.png"
        done
-        fi
+       fi
       - name: Generate Keystore & Build Signed AAB + APK
         run: |
           cd android
