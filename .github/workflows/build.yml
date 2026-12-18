@@ -28,8 +28,8 @@ jobs:
 
       - name: Generate App Icon (if assets/icon.png exists)
         run: |
-          if [ -f "assets/icon.png" ]; then
-            npx capacitor-assets generate --android
+          if [ -f "assets/icon.png" ]; then cp assets/icon.png assets/icon-only.png
+            npx capacitor-assets generate --android --iconBackgroundColor '#2B0859' --iconBackgroundColorDark '#2B0859'
           fi
 
       - name: Configure AdMob App ID & Internet Permission
