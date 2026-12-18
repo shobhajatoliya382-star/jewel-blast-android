@@ -32,26 +32,26 @@ jobs:
             npx capacitor-assets generate --android --iconBackgroundColor '#2B0859' --iconBackgroundColorDark '#2B0859'
           fi
 
-      - name: Configure AdMob App ID & Internet Permission
-        run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's/<\/application>/    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-6986606109459012~8601383354"\/>\n    <\/application>/' $MANIFEST
-          npx cap sync android
-             if [ -f "assets/icon.png" ]; then
-              for dir in android/app/src/main/res/mipmap-*; do
-       rm -f "$dir"/*.webp
-       cp -f assets/icon.png "$dir/ic_launcher.png"
-       cp -f assets/icon.png "$dir/ic_launcher_round.png"
-       cp -f assets/icon.png "$dir/ic_launcher_foreground.png"
-       done
-       fi
-      - name: Generate Keystore & Build Signed AAB + APK
+      - name: Configure AdMob & App Icon
+     run: |
+       MANIFEST="android/app/src/main/AndroidManifest.xml"
+       sed -i 's/<\/application>/    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"\/><\/application>/' "$MANIFEST"
+       npx cap sync android
+       if [ -f "assets/icon.png" ]; then
+         rm -rf android/app/src/main/res/mipmap-anydpi-v26
+         for dir in android/app/src/main/res/mipmap-*; do
+           rm -f "$dir"/*.webp "$dir"/*.png
+           cp -f assets/icon.png "$dir/ic_launcher.png"
+           cp -f assets/icon.png "$dir/ic_launcher_round.png"
+         done
+       fi  
+       - name: Generate Keystore & Build Signed AAB + APK
         run: |
           cd android
           keytool -genkeypair -v -keystore release.keystore -alias jewelkey -keyalg RSA -keysize 2048 -validity 10000 -storepass JewelBlast2026 -keypass JewelBlast2026 -dname "CN=Shobha Devi, OU=Games, O=JewelBlast, L=Jaipur, ST=Rajasthan, C=IN"
           ./gradlew bundleRelease assembleRelease -Pandroid.injected.signing.store.file=$(pwd)/release.keystore -Pandroid.injected.signing.store.password=JewelBlast2026 -Pandroid.injected.signing.key.alias=jewelkey -Pandroid.injected.signing.key.password=JewelBlast2026
 
-      - name: Upload Play Store AAB & Test APK
+       - name: Upload Play Store AAB & Test APK
         uses: actions/upload-artifact@v4
         with:
           name: Jewel-Blast-PlayStore-Build
