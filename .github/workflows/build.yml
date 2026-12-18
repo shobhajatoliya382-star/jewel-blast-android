@@ -17,10 +17,10 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Initialize Capacitor & AdMob
+      - name: Initialize Capacitor, AdMob & Voice TTS
         run: |
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob @capacitor/assets
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/admob @capacitor-community/text-to-speech @capacitor/assets
           npx cap init "Royal Jewel Saga" "com.shobha.jewelblast8x8" --web-dir=www
           npx cap add android
 
@@ -49,4 +49,3 @@ jobs:
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
             android/release.keystore
-        
