@@ -2268,6 +2268,32 @@
       startLevel(state.level);
       initAdMobSafely();
     });
+    async function speakCheer(text) {
+    if (typeof soundEnabled !== 'undefined' && !soundEnabled) return;
+    try {
+        const tts = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech;
+        if (tts) {
+            await tts.stop().catch(() => {});
+            await tts.speak({
+                text: text,
+                lang: 'en-US',
+                rate: 1.05,
+                pitch: 1.15,
+                volume: 1.0,
+                category: 'ambient'
+            });
+            return;
+        }
+    } catch (e) {}
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 1.05;
+        u.pitch = 1.15;
+        window.speechSynthesis.speak(u);
+    }
+    }
   </script>
 </body>
 </html>
