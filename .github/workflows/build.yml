@@ -49,3 +49,12 @@ jobs:
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
             android/release.keystore
+      - name: Zip www for Itch.io Web
+        run: cd www && zip -r ../www.zip .
+
+      - name: Upload Web ZIP
+        uses: actions/upload-artifact@v4
+        with:
+         name: royal-jewel-saga-web
+         path: www.zip
+     
