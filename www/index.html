@@ -853,7 +853,7 @@
     </div>
   </div>
 
-  <!-- VIP Modal -->
+    <!-- 4. VIP Modal (Weekly / Monthly / Yearly) -->
   <div class="modal-overlay" id="vipModal">
     <div class="modal-card">
       <div class="modal-title">👑 Royal VIP Club</div>
@@ -862,10 +862,12 @@
         • Claim +100 Free Coins every day<br/>
         • Exclusive Golden Royal Crown status
       </div>
-      <button class="action-btn btn-gold" id="vipActionBtn" onclick="activateVip()">Subscribe VIP ($2.99/mo)</button>
-      <button class="action-btn btn-purple" onclick="closeVipModal()">Close</button>
+      <button class="action-btn btn-purple" onclick="activateVip('weekly')">👑 Weekly VIP ($1.99 / week)</button>
+      <button class="action-btn btn-gold" id="vipActionBtn" onclick="activateVip('monthly')">👑 Monthly VIP ($4.99 / mo) • BEST</button>
+      <button class="action-btn btn-green" onclick="activateVip('yearly')">👑 Yearly VIP ($29.99 / yr) • SAVE 50%</button>
+      <button class="action-btn" style="background:rgba(255,255,255,0.12);" onclick="closeVipModal()">Close</button>
     </div>
-  </div>
+  </div> 
 
   <script>
     /* =========================================================================
@@ -916,7 +918,11 @@
       }
     }
 
-    async function showRewardedAd(onRewardEarned) {
+        async function showRewardedAd(onRewardEarned) {
+      if (!navigator.onLine) {
+        showCallout('CONNECT INTERNET FOR AD');
+        return;
+      }
       try {
         const AdMob = window.Capacitor?.Plugins?.AdMob;
         if (AdMob) {
@@ -928,9 +934,9 @@
           }
         }
       } catch (e) {
-        console.log('Rewarded Ad fallback triggered:', e);
+        console.log('Rewarded Ad failed:', e);
+        showCallout('AD NOT READY • TRY AGAIN');
       }
-      onRewardEarned();
     }
 
     /* =========================================================================
