@@ -719,10 +719,10 @@
     <div class="bg-glow"></div>
 
     <!-- Top Status Bar -->
-    <div class="top-bar">
-      <div class="pill-badge">
+        <div class="pill-badge" onclick="openCoinShop()" style="cursor:pointer;" title="Buy Coins">
         <span class="coin-icon">$</span>
         <span id="coinCount">250</span>
+        <span style="background:#51cf66;color:#000;border-radius:50%;width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;margin-left:2px;">+</span>
       </div>
 
       <div class="pill-badge" style="border-color: #74c0fc;">
@@ -730,10 +730,7 @@
         <span id="levelNum" style="color:#ffd43b;">1</span>
       </div>
 
-      <button id="vipBtn" class="vip-btn" onclick="openVipModal()">👑 VIP ($2.99/mo)</button>
-
-      <button id="soundBtn" class="icon-btn" onclick="toggleSound()" title="Toggle Sound">🔊</button>
-    </div>
+      <button id="vipBtn" class="vip-btn" onclick="openVipModal()">👑 VIP CLUB</button>
 
     <!-- Royal Mascot, Targets & Moves HUD -->
     <div class="hud-card">
@@ -868,6 +865,17 @@
       <button class="action-btn" style="background:rgba(255,255,255,0.12);" onclick="closeVipModal()">Close</button>
     </div>
   </div> 
+  <!-- 5. Royal Coin Shop Modal -->
+  <div class="modal-overlay" id="coinShopModal">
+    <div class="modal-card">
+      <div class="modal-title">💰 Royal Coin Shop</div>
+      <div class="modal-sub">Get extra coins for +5 Moves &amp; Boosters!</div>
+      <button class="action-btn btn-purple" onclick="buyCoinPack(500, '$0.99')">💰 500 Coins — $0.99</button>
+      <button class="action-btn btn-gold" onclick="buyCoinPack(1500, '$2.99')">👑 1,500 Coins — $2.99 • POPULAR</button>
+      <button class="action-btn btn-green" onclick="buyCoinPack(5000, '$7.99')">💎 5,000 Coins — $7.99 • BEST VALUE</button>
+      <button class="action-btn" style="background:rgba(255,255,255,0.12);" onclick="closeCoinShop()">Close</button>
+    </div>
+  </div>
 
   <script>
     /* =========================================================================
@@ -2262,7 +2270,23 @@
       }
       closeVipModal();
     }
+    function openCoinShop() {
+      document.getElementById('coinShopModal').classList.add('open');
+    }
 
+    function closeCoinShop() {
+      document.getElementById('coinShopModal').classList.remove('open');
+    }
+
+    async function buyCoinPack(amount, priceLabel) {
+      state.coins += amount;
+      saveState();
+      updateTopUI();
+      playFanfare(4);
+      showCallout('+' + amount + ' COINS!');
+      closeCoinShop();
+      }
+    
     /* =========================================================================
        12. BOOTSTRAP GAME IMMEDIATELY ON LOAD
     ========================================================================= */
